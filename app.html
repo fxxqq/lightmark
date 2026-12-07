@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>轻刻·体重管理 · 今天</title>
+<meta name="description" content="轻刻·体重管理，一本安静的体重手账。">
+<meta name="theme-color" content="#F5F7F2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="轻刻">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12.5' fill='none' stroke='%234C7A5C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%234C7A5C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script>
+  try {
+    var lm = JSON.parse(localStorage.getItem('lightmark.v1') || '{}');
+    if (lm && lm.theme) document.documentElement.setAttribute('data-theme', lm.theme);
+  } catch (e) {}
+</script>
+</head>
+<body class="app-body">
+
+<div class="app-frame" id="appFrame">
+
+  <header class="appbar">
+    <a class="appbar__brand" href="index.html" aria-label="返回轻刻官网">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4"/>
+        <circle cx="16" cy="16" r="6.2" stroke="currentColor" stroke-width="1.6"/>
+        <circle cx="16" cy="16" r="2.1" fill="currentColor"/>
+      </svg>
+      <span>轻刻</span>
+    </a>
+    <div class="appbar__right">
+      <button class="iconbtn" id="installBtn" type="button" aria-label="安装到桌面" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/>
+        </svg>
+      </button>
+      <button class="iconbtn" id="settingsBtn" type="button" aria-label="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 3.6v2.1M12 18.3v2.1M3.6 12h2.1M18.3 12h2.1M6.1 6.1l1.5 1.5M16.4 16.4l1.5 1.5M17.9 6.1l-1.5 1.5M7.6 16.4l-1.5 1.5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main" id="appMain">
+
+    <section class="view is-active" data-view="today">
+      <div class="view-head view-head--greet">
+        <p class="greet-date" id="greetDate">—</p>
+        <h1 id="greetText">你好</h1>
+      </div>
+
+      <article class="weight-card">
+        <span class="weight-card__orb" aria-hidden="true"></span>
+        <div class="weight-card__top">
+          <span id="todayLabel">今日体重</span>
+          <span class="chip chip--onDark" id="todayDelta">还没有记录</span>
+        </div>
+        <div class="weight-card__num" id="weightEdit" role="button" tabindex="0" aria-label="修改今日体重">
+          <b id="todayWeight">—</b><small class="unit-label">kg</small>
+          <svg class="weight-card__pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 5.5l4 4"/><path d="M4 20l4.4-.9L20 7.5a1.8 1.8 0 0 0 0-2.5l-1-1a1.8 1.8 0 0 0-2.5 0L4.9 15.6 4 20z"/>
+          </svg>
+        </div>
+        <p class="weight-card__sub" id="todaySub">从第一枚印记开始</p>
+
+        <div class="goalbar">
+          <div class="goalbar__head">
+            <span id="goalHint">目标尚未设置</span>
+            <b id="goalPct">0%</b>
+          </div>
+          <div class="goalbar__track"><i id="goalFill"></i></div>
+          <div class="goalbar__foot">
+            <span id="goalLeft">设置一个目标吧</span>
+            <span id="goalStart">起始 —</span>
+          </div>
+        </div>
+      </article>
+
+      <div class="quick-row">
+        <button class="quick quick--primary" type="button" data-open-add>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          记录体重
+        </button>
+        <button class="quick" type="button" data-tab-jump="trend">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 17.5l5-5.5 3.6 3 6.4-7"/>
+          </svg>
+          看趋势
+        </button>
+      </div>
+
+      <div class="tile-row">
+        <div class="tile"><span>累计变化</span><b id="statDelta">—</b></div>
+        <div class="tile"><span>近 7 天</span><b id="statWeek">—</b></div>
+        <div class="tile"><span>BMI</span><b id="statBmi">—</b></div>
+      </div>
+
+      <article class="panel">
+        <div class="panel__head">
+          <h2>最近 7 天</h2>
+          <button class="panel__more" type="button" data-tab-jump="trend">全部</button>
+        </div>
+        <div class="sparkbox">
+          <svg id="sparkSvg" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <p class="sparkbox__empty" id="sparkEmpty">还没有足够的数据，先记两笔。</p>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel__head">
+          <h2>最近的印记</h2>
+          <button class="panel__more" type="button" data-tab-jump="marks">全部</button>
+        </div>
+        <div class="mini-list" id="recentMarks"></div>
+        <p class="empty" id="recentEmpty">还没有印记，记录第一笔吧。</p>
+      </article>
+    </section>
+
+    <section class="view" data-view="trend">
+      <div class="view-head">
+        <h1>趋势</h1>
+        <p>单日数字会骗人，趋势不会。</p>
+      </div>
+
+      <article class="panel panel--chart">
+        <div class="chart-head">
+          <div>
+            <h2 id="chartTitle">最近 7 天</h2>
+            <p id="chartSub">7 天</p>
+          </div>
+          <div class="segmented" id="chartRange" role="group" aria-label="趋势时间范围">
+            <button type="button" data-range="7" class="is-active">7 天</button>
+            <button type="button" data-range="30">30 天</button>
+            <button type="button" data-range="180">半年</button>
+            <button type="button" data-range="365">一年</button>
+            <button type="button" data-range="all">全部</button>
+          </div>
+        </div>
+        <div class="chartbox" id="chartBox">
+          <svg id="chartSvg" viewBox="0 0 340 240" role="img" aria-label="体重趋势图"></svg>
+          <p class="chartbox__empty" id="chartEmpty" hidden></p>
+          <div class="chart-tip" id="chartTip"></div>
+        </div>
+        <div class="chart-foot" id="chartFoot">
+          <button class="goal-toggle is-on" id="goalToggle" type="button" role="switch" aria-checked="true">
+            <i aria-hidden="true"></i>目标线
+          </button>
+        </div>
+      </article>
+
+      <div class="tile-row">
+        <div class="tile"><span>累计变化</span><b id="trendDelta">—</b></div>
+        <div class="tile"><span id="trendRangeLabel">近 7 天</span><b id="trendWeek">—</b></div>
+        <div class="tile"><span>距目标</span><b id="trendGoal">—</b></div>
+      </div>
+
+      <article class="panel insight">
+        <span class="insight__label">这段时间</span>
+        <p id="insightText">记录几笔之后，这里会出现你的节奏。</p>
+      </article>
+    </section>
+
+    <section class="view" data-view="marks">
+      <div class="view-head">
+        <h1>日历</h1>
+        <p id="marksCount">共 0 枚印记</p>
+      </div>
+
+      <article class="panel cal-panel">
+        <div class="cal-head">
+          <button class="cal-nav" type="button" id="calPrev" aria-label="上个月">‹</button>
+          <b id="calTitle">—</b>
+          <button class="cal-nav" type="button" id="calNext" aria-label="下个月">›</button>
+        </div>
+        <div class="cal-week" id="calWeek" aria-hidden="true">
+          <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="cal-grid" id="calGrid" role="group" aria-label="体重日历"></div>
+        <div class="cal-legend" id="calLegend">数字为当天体重 kg，早晚都有时显示晚上</div>
+      </article>
+
+      <div class="cal-day-head">
+        <h2 id="calDayTitle">—</h2>
+        <span id="calDaySub"></span>
+      </div>
+
+      <div id="marksGroups"></div>
+      <p class="empty" id="marksEmpty">还没有印记。刻下第一笔，时间会替你说话。</p>
+    </section>
+
+    <section class="view" data-view="me">
+      <div class="view-head">
+        <h1>我的</h1>
+      </div>
+
+      <article class="profile-card">
+        <span class="profile-card__avatar">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 4"/>
+            <circle cx="16" cy="16" r="6.4" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="16" cy="16" r="2" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="profile-card__text">
+          <b>我的轻刻</b>
+          <p id="meMeta">还没有设置身高与目标</p>
+        </div>
+      </article>
+
+      <div class="tile-row">
+        <div class="tile"><span>已刻印记</span><b id="meCount">0</b></div>
+        <div class="tile"><span>当前 BMI</span><b id="meBmi">—</b></div>
+        <div class="tile"><span>起始记录</span><b id="meSince">—</b></div>
+      </div>
+
+      <article class="panel panel--menu">
+        <button class="mrow" type="button" id="editProfileBtn">
+          <span>身高与目标</span><em id="meProfileVal">未设置</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="themeRow">
+          <span>外观</span><em id="meThemeVal">青野绿</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="prefsRow">
+          <span>偏好设置</span><em id="mePrefsVal">公斤 · 1 位小数</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="remindRow">
+          <span>测量提醒</span><em id="remindMeta">未开启</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="installRow" hidden>
+          <span>添加到桌面</span><em>像 App 一样使用</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="exportRow">
+          <span>导出数据</span><em>复制或下载</em><i>›</i>
+        </button>
+        <button class="mrow" type="button" id="importRow">
+          <span>导入数据</span><em>JSON 合并</em><i>›</i>
+        </button>
+        <div class="mrow mrow--static">
+          <span>数据存储</span><em>仅保存在本机</em>
+        </div>
+        <button class="mrow mrow--danger" type="button" id="clearRow">
+          <span>清空全部数据</span><i>›</i>
+        </button>
+      </article>
+
+      <article class="panel panel--menu">
+        <a class="mrow" href="index.html">
+          <span>关于轻刻</span><em>返回官网</em><i>›</i>
+        </a>
+      </article>
+
+      <p class="version">轻刻·体重管理 · v1.0 · 本地优先</p>
+    </section>
+
+  </main>
+
+  <nav class="tabbar" aria-label="主导航">
+    <button class="tab is-active" type="button" data-tab="today">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M18.5 5.5l-1.4 1.4M6.9 17.1l-1.4 1.4"/>
+      </svg>
+      <span>今天</span>
+    </button>
+    <button class="tab" type="button" data-tab="trend">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 17.5l5-5.5 3.6 3 6.4-7"/>
+      </svg>
+      <span>趋势</span>
+    </button>
+    <button class="tab tab--fab" type="button" id="addBtn" aria-label="记录体重">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </button>
+    <button class="tab" type="button" data-tab="marks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/>
+        <path d="M3.6 9.6h16.8M8 3v3.6M16 3v3.6"/>
+      </svg>
+      <span>日历</span>
+    </button>
+    <button class="tab" type="button" data-tab="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="8.4" r="3.6"/><path d="M4.8 20c.6-3.6 3.5-5.6 7.2-5.6s6.6 2 7.2 5.6"/>
+      </svg>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 记录体重 -->
+  <div class="sheet" id="addSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="addTitle">记录体重</h2>
+          <p>早上、晚上各留一枚，同一时段重复会覆盖。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <form id="recordForm" class="sheet-form" autocomplete="off">
+        <div class="field field--weight">
+          <label for="weightInput">体重 <em class="unit-label">kg</em></label>
+          <div class="stepper">
+            <button type="button" class="stepper__btn" data-step="-0.1" aria-label="减少">−</button>
+            <div class="stepper__box">
+              <input id="weightInput" type="number" step="0.01" min="20" max="300" inputmode="decimal" placeholder="00.0" required>
+              <span class="unit-label">kg</span>
+            </div>
+            <button type="button" class="stepper__btn" data-step="0.1" aria-label="增加">+</button>
+          </div>
+        </div>
+        <div class="pref-inline">
+          <div class="segmented js-unitSeg" role="group" aria-label="体重单位">
+            <button type="button" data-unit="kg">公斤</button>
+            <button type="button" data-unit="jin">斤</button>
+          </div>
+          <div class="segmented js-decSeg" role="group" aria-label="小数位">
+            <button type="button" data-dec="1">1 位小数</button>
+            <button type="button" data-dec="2">2 位小数</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>时段</span>
+          <div class="slot-row" id="slotRow" role="group" aria-label="记录时段">
+            <button type="button" class="slot-btn is-active" data-slot="am" aria-pressed="true">
+              <b>早上</b><small>排空后、进食前</small>
+            </button>
+            <button type="button" class="slot-btn" data-slot="pm" aria-pressed="false">
+              <b>晚上</b><small>睡前、衣着相近</small>
+            </button>
+          </div>
+          <input type="hidden" id="slotInput" value="am">
+        </div>
+        <label class="field">
+          <span>日期</span>
+          <input id="dateInput" type="date" required>
+        </label>
+        <label class="field">
+          <span>备注 <em>可选</em></span>
+          <input id="noteInput" type="text" maxlength="40" placeholder="今天的感受、饮食或运动…">
+        </label>
+        <p class="sheet__tip">尽量固定在每天同一时段测量：排空大小便后、进食前、衣着相近。数字能互相比较，比精确到小数点更重要。</p>
+        <button class="btn btn--primary btn--block" type="submit">刻下这枚印记</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 设置 -->
+  <div class="sheet" id="settingsSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="settingsTitle">身高与目标</h2>
+          <p>随时可以调整，记录本身不会变。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <form id="profileForm" class="sheet-form" autocomplete="off">
+        <div class="field-row">
+          <label class="field">
+            <span>身高 <em>cm</em></span>
+            <input id="heightInput" type="number" min="100" max="250" step="0.5" inputmode="decimal" placeholder="168" required>
+          </label>
+          <label class="field">
+            <span>目标体重 <em class="unit-label">kg</em></span>
+            <input id="targetInput" type="number" min="30" max="200" step="0.01" inputmode="decimal" placeholder="60.0" required>
+          </label>
+        </div>
+        <button class="btn btn--primary btn--block" type="submit">保存</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 偏好设置 -->
+  <div class="sheet" id="prefsSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="prefsTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="prefsTitle">偏好设置</h2>
+          <p>选择 2 位小数，就能记下 81.65 这样的体重。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <div class="sheet-form">
+        <div class="field">
+          <span>体重单位</span>
+          <div class="segmented js-unitSeg" id="unitSeg" role="group" aria-label="体重单位">
+            <button type="button" data-unit="kg" class="is-active">公斤 kg</button>
+            <button type="button" data-unit="jin">斤</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>小数位</span>
+          <div class="segmented js-decSeg" id="decSeg" role="group" aria-label="小数位">
+            <button type="button" data-dec="1" class="is-active">1 位（如 81.6）</button>
+            <button type="button" data-dec="2">2 位（如 81.65）</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>一周开始于</span>
+          <div class="segmented" id="weekSeg" role="group" aria-label="一周开始日">
+            <button type="button" data-week="mon" class="is-active">周一</button>
+            <button type="button" data-week="sun">周日</button>
+          </div>
+        </div>
+        <p class="prefs-note">改动立即生效，历史记录不会变，只是显示方式不同。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出数据 -->
+  <div class="sheet" id="exportSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="exportTitle">导出数据</h2>
+          <p>数据只在本机，建议隔一阵备份一份。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <p class="export-sum" id="exportSummary">共 0 枚印记</p>
+      <div class="export-list">
+        <button class="export-opt" type="button" data-export="text">
+          <b>复制为文本</b>
+          <small>适合粘贴到备忘录，或发给自己</small>
+        </button>
+        <button class="export-opt" type="button" data-export="json">
+          <b>复制为 JSON</b>
+          <small>包含完整结构，便于备份与迁移</small>
+        </button>
+        <button class="export-opt" type="button" data-export="csv">
+          <b>下载 CSV 文件</b>
+          <small>可用 Excel、Numbers 打开</small>
+        </button>
+      </div>
+      <p class="sheet__tip">导出内容包含身高、目标与全部体重记录，不会上传到任何服务器。</p>
+    </div>
+  </div>
+
+  <!-- 测量提醒 -->
+  <div class="sheet" id="remindSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="remindTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="remindTitle">测量提醒</h2>
+          <p>固定在两个时段，数字才有可比性。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <div class="remind-list">
+        <div class="remind-item">
+          <div class="remind-item__main">
+            <b>早上</b><span>排空后、进食前</span>
+          </div>
+          <input class="remind-time" id="remindAmTime" type="time" value="07:30" aria-label="早上提醒时间">
+          <label class="switch">
+            <input id="remindAmOn" type="checkbox"><i></i>
+          </label>
+        </div>
+        <div class="remind-item">
+          <div class="remind-item__main">
+            <b>晚上</b><span>睡前、衣着相近</span>
+          </div>
+          <input class="remind-time" id="remindPmTime" type="time" value="21:30" aria-label="晚上提醒时间">
+          <label class="switch">
+            <input id="remindPmOn" type="checkbox"><i></i>
+          </label>
+        </div>
+      </div>
+      <button class="btn btn--primary btn--block" type="button" id="notifyBtn">开启系统通知</button>
+      <p class="remind-state" id="notifyState">尚未开启系统通知</p>
+      <button class="btn btn--ghost btn--block" type="button" id="icsBtn">添加到系统日历</button>
+      <p class="sheet__tip">系统通知在轻刻打开或后台驻留时到达；系统日历提醒关掉 App 也能响，两者可以一起用。</p>
+    </div>
+  </div>
+
+  <!-- 导入数据 -->
+  <div class="sheet" id="importSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="importTitle">导入数据</h2>
+          <p>读取轻刻导出的 JSON，按日期与时段合并。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <label class="btn btn--ghost btn--block import-pick" for="importFile">选择 JSON 文件</label>
+      <input id="importFile" type="file" accept=".json,application/json,text/plain" hidden>
+      <label class="field">
+        <span>或粘贴 JSON 文本</span>
+        <textarea id="importText" rows="4" placeholder="把导出的 JSON 粘贴到这里"></textarea>
+      </label>
+      <p class="import-prev" id="importPrev" hidden></p>
+      <button class="btn btn--primary btn--block" type="button" id="importBtn" disabled>导入</button>
+      <p class="sheet__tip">同一日期、同一时段已有记录时会被新数据更新，其余记录保持不动；文件里带身高与目标时，以文件中的设置为准。</p>
+    </div>
+  </div>
+
+  <!-- 外观 -->
+  <div class="sheet" id="themeSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="themeTitle">外观</h2>
+          <p>换一套配色，记录和数字都不会变。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <div class="theme-list" id="themeList" role="group" aria-label="配色主题">
+        <button class="theme-opt is-active" type="button" data-theme-opt="green">
+          <i class="theme-swatch"></i>
+          <span><b>青野绿</b><small>安静、克制</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="mist">
+          <i class="theme-swatch"></i>
+          <span><b>晨雾蓝</b><small>清爽、专注</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="sand">
+          <i class="theme-swatch"></i>
+          <span><b>暖砂棕</b><small>温和、踏实</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="sakura">
+          <i class="theme-swatch"></i>
+          <span><b>樱雾粉</b><small>柔软、轻盈</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="teal">
+          <i class="theme-swatch"></i>
+          <span><b>竹影青</b><small>清透、舒缓</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="wisteria">
+          <i class="theme-swatch"></i>
+          <span><b>紫藤雾</b><small>柔和、沉静</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="graphite">
+          <i class="theme-swatch"></i>
+          <span><b>石墨灰</b><small>中性、专注</small></span>
+          <em>✓</em>
+        </button>
+        <button class="theme-opt" type="button" data-theme-opt="night">
+          <i class="theme-swatch"></i>
+          <span><b>夜墨绿</b><small>深色、护眼</small></span>
+          <em>✓</em>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 电脑端：引导到手机桌面 -->
+  <div class="sheet" id="phoneSheet" aria-hidden="true">
+    <div class="sheet__backdrop" data-close-sheet></div>
+    <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="phoneTitle">
+      <div class="sheet__handle" aria-hidden="true"></div>
+      <div class="sheet__head">
+        <div>
+          <h2 id="phoneTitle">在手机上使用</h2>
+          <p>轻刻是随身的手账，装到手机桌面更顺手。</p>
+        </div>
+        <button class="iconbtn" type="button" data-close-sheet aria-label="关闭">×</button>
+      </div>
+      <div class="qr-wrap">
+        <img src="icons/qr-qingke.png" alt="扫码在手机上打开轻刻" width="380" height="380">
+      </div>
+      <p class="qr-url">v5pc.com/qingke/</p>
+      <button class="btn btn--ghost btn--block" type="button" id="copyUrlBtn">复制链接</button>
+      <ol class="qr-steps">
+        <li><b>iPhone</b>：用 Safari 打开，点底部「共享」，下滑选「添加到主屏幕」</li>
+        <li><b>Android</b>：用浏览器打开，菜单里选「添加到主屏幕」或「安装应用」</li>
+      </ol>
+      <p class="sheet__tip">数据只存在当前设备，换手机前先在「我的」里导出数据，到新设备再导入。</p>
+    </div>
+  </div>
+
+  <!-- 二次确认 -->
+  <div class="confirm" id="confirmDialog" hidden>
+    <div class="confirm__backdrop" data-confirm-cancel></div>
+    <div class="confirm__panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmText"></p>
+      <div class="confirm__actions">
+        <button class="btn btn--ghost" type="button" data-confirm-cancel>再想想</button>
+        <button class="btn btn--danger" type="button" id="confirmOk">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首次进入 -->
+  <div class="welcome" id="welcome" hidden>
+    <div class="welcome__top">
+      <span class="welcome__mark">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <circle cx="16" cy="16" r="12" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 4"/>
+          <circle cx="16" cy="16" r="6.4" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="16" cy="16" r="2" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2>轻刻</h2>
+      <p>一点点变轻，<br>每次记录都是印记。</p>
+    </div>
+    <form id="welcomeForm" class="welcome__form" autocomplete="off">
+      <div class="field-row">
+        <label class="field">
+          <span>身高 <em>cm</em></span>
+          <input id="wHeight" type="number" min="100" max="250" step="0.5" inputmode="decimal" placeholder="168" required>
+        </label>
+        <label class="field">
+          <span>目标体重 <em class="unit-label">kg</em></span>
+          <input id="wTarget" type="number" min="30" max="200" step="0.01" inputmode="decimal" placeholder="60.0" required>
+        </label>
+      </div>
+      <button class="btn btn--primary btn--block" type="submit">开始记录</button>
+    </form>
+    <button class="welcome__seed" id="wRestore" type="button">已有备份？导入数据</button>
+    <button class="welcome__seed" id="wSeed" type="button">载入一组示例数据看看</button>
+    <p class="welcome__note">无需注册，数据只保存在这台设备上</p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

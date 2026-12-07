@@ -1,0 +1,23 @@
+{
+  "appName": "轻刻·体重管理",
+  "packageId": "com.lightmark.app",
+  "versionName": "1.0.0",
+  "versionCode": 1,
+  "webDir": "..",
+  "startPage": "app.html",
+  "icon": "../icons/icon-512.png",
+  "themeColor": "#F5F7F2",
+  "orientation": "portrait",
+  "minSdk": 24,
+  "targetSdk": 33,
+  "outputName": "lightmark",
+  "exclude": [
+    ".git",
+    ".github",
+    "android",
+    "dist",
+    "node_modules",
+    ".screenshots",
+    ".trae-html-share-packages"
+  ]
+}

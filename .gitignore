@@ -1,0 +1,18 @@
+# build outputs
+dist/
+android/build/
+android/keystore/
+
+# dependencies
+node_modules/
+
+# editor / os
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# workspace tooling / temp
+.screenshots/
+.trae-html-share-packages/
+debug.log
