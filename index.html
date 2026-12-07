@@ -48,7 +48,12 @@
         <p class="lead">轻刻不催你打卡，也不评判数字。它只是安静地收下每一次站上秤的瞬间，把散落的数字连成一条看得见的线。</p>
         <div class="hero__actions">
           <a class="btn btn--primary btn--lg" href="app.html">开始记录</a>
-          <a class="btn btn--ghost btn--lg" href="#philosophy">为什么这样设计</a>
+          <a class="btn btn--ghost btn--lg" href="download/lightmark.apk" download data-web-only>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3.5v11"/><path d="M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/>
+            </svg>
+            下载安卓版
+          </a>
         </div>
         <ul class="hero__micro">
           <li>无需注册</li>
@@ -344,7 +349,7 @@
         </details>
         <details>
           <summary>支持哪些设备？</summary>
-          <p>现代浏览器均可使用。iPhone 请在 Safari 中点底部「共享」，下滑选择「添加到主屏幕」；Android 可在浏览器菜单里选择「安装应用」。</p>
+          <p>现代浏览器均可使用。iPhone 请在 Safari 中点底部「共享」，下滑选择「添加到主屏幕」；Android 可在浏览器菜单里选择「安装应用」，也可以直接下载安卓安装包，像普通 App 一样安装。</p>
         </details>
       </div>
     </div>
@@ -358,6 +363,7 @@
         <p>打开就能用，没有加载等待，也没有账号要填。</p>
         <div class="cta__actions">
           <a class="btn btn--primary btn--lg" href="app.html">打开轻刻</a>
+          <a class="btn btn--ghost btn--lg" href="download/lightmark.apk" download data-web-only>下载安卓安装包</a>
           <span class="cta__note">建议在手机上添加到主屏幕，像 App 一样使用</span>
         </div>
       </div>
@@ -383,6 +389,13 @@
 </footer>
 
 <script>
+  // 应用内（安卓壳）打开时没有下载文件，移除仅官网可用的下载入口
+  if (location.hostname === 'app.local') {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-web-only]'), function (el) {
+      el.parentNode.removeChild(el);
+    });
+  }
+
   (function () {
     var els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;

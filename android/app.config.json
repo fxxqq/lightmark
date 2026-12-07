@@ -11,6 +11,7 @@
   "minSdk": 24,
   "targetSdk": 33,
   "outputName": "lightmark",
+  "copyToWeb": "download/lightmark.apk",
   "exclude": [
     ".git",
     ".github",

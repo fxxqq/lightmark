@@ -289,6 +289,14 @@ if ($LASTEXITCODE -ne 0) { Write-Fail 'apksigner verify failed' }
 
 if (-not $KeepBuild) { Remove-Item $buildDir -Recurse -Force }
 
+# keep the public download link up to date (optional)
+if ($cfg.copyToWeb) {
+    $webCopyPath = Join-Path (Split-Path $scriptDir -Parent) $cfg.copyToWeb
+    New-Item -ItemType Directory -Force -Path (Split-Path $webCopyPath) | Out-Null
+    Copy-Item $finalApk $webCopyPath -Force
+    Write-Step "copied apk to $webCopyPath"
+}
+
 $sizeMb = [math]::Round((Get-Item $finalApk).Length / 1MB, 2)
 Write-Done "APK built: $finalApk ($sizeMb MB)"
 Write-Host ("    package: {0}    version: {1} ({2})" -f $cfg.packageId, $cfg.versionName, $cfg.versionCode)

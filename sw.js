@@ -39,6 +39,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // 安装包不走缓存，保证每次下载到最新版本
+  if (/\.apk$/i.test(url.pathname)) return;
+
   // 页面导航：优先网络，离线时回退到缓存中的同一页面
   if (request.mode === 'navigate') {
     event.respondWith(

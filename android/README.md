@@ -56,6 +56,7 @@ powershell -ExecutionPolicy Bypass -File android\build.ps1 -Install
 | `orientation` | `portrait` / `landscape` / `unspecified` |
 | `minSdk` / `targetSdk` | 默认 24 / 33 |
 | `outputName` | 产物文件名前缀 |
+| `copyToWeb` | 可选，构建完成后把 APK 复制到该相对项目根目录的路径，用于官网下载链接，如 `download/lightmark.apk` |
 | `exclude` | 打包时要跳过的顶层目录 |
 | `signing` | 可选，自定义签名（见下） |
 
