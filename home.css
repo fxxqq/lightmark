@@ -92,12 +92,14 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   font-size: 15px;
   font-weight: 600;
   letter-spacing: .01em;
+  white-space: nowrap;
   cursor: pointer;
   transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
 }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
 .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
 
 .btn--primary {
   background: var(--accent-deep);
