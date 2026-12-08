@@ -1,4 +1,4 @@
-const CACHE = 'lightmark-v25';
+const CACHE = 'lightmark-v26';
 const ASSETS = [
   './',
   './index.html',

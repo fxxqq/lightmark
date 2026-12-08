@@ -931,6 +931,8 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   font-size: 13px;
   color: var(--muted);
 }
+.foot-credit { margin-top: 16px; }
+.foot-credit a { max-width: 100%; }
 .site-foot__nav {
   display: flex;
   flex-wrap: wrap;
